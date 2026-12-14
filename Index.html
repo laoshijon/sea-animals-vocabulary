@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3b5c">
+<title>Under the Sea! | ESL Adventure</title>
+<meta name="claude:search" content="A colourful English-learning game about sea animals for young learners. Tap picture cards to hear words like dolphin and octopus, practise grammar by filling in blanks, follow a short comic-style underwater story, hunt for a hidden shell, then play a quiz with sounds and a score. Looks like a kids' educational app with tabs, speech bubbles and big buttons.">
+
+<style>
+:root{--forest:#0f3b5c;--sun:#ffd166;--coral:#ef6b55;--ink:#1d2f3d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#bfe9ff,#d6f3fb 70%,#b5e5f0);color:var(--ink);font-family:ui-rounded,"Nunito","Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.app{height:100vh;height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;color:var(--forest);font-weight:900;font-size:18px}
+.pill{background:#fff;border:3px solid var(--sun);border-radius:20px;padding:4px 12px;font-size:15px}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;gap:8px;padding:2px 12px 10px}
+.screen.on{display:flex}
+.tip{margin:0;text-align:center;font-weight:800;font-size:15px;color:var(--forest)}
+h3{margin:4px 0 0;font-size:15px;color:var(--forest)}
+.words{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);gap:8px}
+.card{--c:#4c9be8;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:4px 8px;text-align:left;line-height:1.1;background:#fff;border:3px solid var(--c);border-bottom-width:6px;border-radius:18px;font-weight:900;font-size:clamp(14px,4vw,18px);overflow:hidden}
+.card:nth-child(5n+1){--c:#ef6b55}.card:nth-child(5n+2){--c:#ffb703}.card:nth-child(5n+3){--c:#3fbf7f}.card:nth-child(5n+4){--c:#9b6bdc}
+.ic{display:flex;align-items:center;justify-content:center;font-size:min(11vw,6dvh);line-height:1}
+.ic svg{height:min(15vw,8dvh);width:auto;display:block}
+.card:active,.opt:active,.bub:active,.go:active{transform:translateY(3px)}
+.list{display:flex;flex-direction:column;gap:8px}
+#dialogue{flex:1;min-height:0;overflow-y:auto}
+.bub{display:flex;align-items:center;gap:8px;width:90%;text-align:left;font-weight:800;font-size:16px;line-height:1.25;padding:9px 12px;border:3px solid;border-bottom-width:5px;border-radius:18px}
+.av{font-size:26px}
+.L{align-self:flex-start;background:#e8f1ff;border-color:#9cc2f4;border-bottom-left-radius:5px}
+.R{align-self:flex-end;background:#fff0df;border-color:#f5c48d;border-bottom-right-radius:5px}
+.bub.on{outline:4px solid var(--sun)}
+.go{border:0;border-bottom:5px solid #e0a800;border-radius:16px;background:var(--sun);color:#493710;font-weight:900;font-size:18px;min-height:52px;padding:8px 18px;width:100%}
+.go:disabled{opacity:.45;cursor:default}
+.qbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;color:var(--forest)}
+.prog{flex:1;height:14px;background:#fff;border-radius:9px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .3s}
+.q{background:#fff;border:3px solid var(--sun);border-bottom-width:6px;border-radius:18px;padding:10px 12px;font-size:clamp(18px,5vw,24px);font-weight:900;color:var(--forest);text-align:center;cursor:pointer}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.pic{height:min(26vw,12dvh);display:flex;align-items:center;justify-content:center;font-size:min(18vw,9dvh);line-height:1}
+.pic svg{height:100%;width:auto}
+.opts{display:grid;gap:8px}
+.opts.icons{grid-template-columns:repeat(3,1fr)}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:8px 4px;background:#fff;border:3px solid #c3dcea;border-bottom-width:6px;border-radius:16px;font-weight:900;font-size:16px}
+.opts.icons .opt{min-height:min(28vw,15dvh);font-size:14px}
+.opt:disabled{color:var(--ink)}
+.opt:disabled:not(.correct):not(.wrong){opacity:.6}
+.opt.correct{background:#d9f8df;border-color:#36a85a;animation:pop .4s}
+.opt.wrong{background:#ffe1dc;border-color:var(--coral);animation:wig .3s}
+.fb{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:16px}
+.fb small{font-size:14px;font-weight:700;color:var(--ink)}
+.good{color:#168044}.try{color:#bd493a}
+.bot{display:flex;flex-direction:column;gap:4px}
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:18px;font-weight:800}
+.res h2{margin:0;color:var(--forest);font-size:28px}
+.res p{margin:0}
+.trophy{font-size:min(30vw,16dvh);line-height:1}
+.tabs{display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 16px #0f3b5c15}
+.tabs button{flex:1;min-height:52px;border:0;background:#eaf3f8;border-radius:16px;padding:4px 2px;font-weight:900;font-size:13px;color:var(--forest);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tabs i{font-style:normal;font-size:22px;line-height:1.1}
+.tabs .on{background:var(--sun)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts.three .opt{min-height:64px;font-size:22px}
+.q .bl{display:inline-block;min-width:3.2ch;border-bottom:4px solid var(--coral);color:var(--coral);text-align:center}
+.q .bl.ok{border-bottom-color:#36a85a;color:#168044}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes wig{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.scene{position:relative;flex:1;min-height:0;--u:min(1vw,.6dvh);border:4px solid #fff;border-radius:22px;overflow:hidden;background:linear-gradient(#c4f0fa,#3aa7d6);cursor:pointer}
+.prop,.kid{position:absolute;transform:translate(-50%,-50%);line-height:1}
+.prop{font-size:calc(var(--u)*var(--s))}
+.prop svg{height:calc(var(--u)*var(--s));width:auto;display:block}
+.prop.new{animation:grow .5s}
+.kid{top:80%;font-size:calc(var(--u)*16)}
+#k1{left:14%}#k2{left:84%}
+.kid.say{animation:hop .5s}
+.sb{position:absolute;top:4%;width:80%;z-index:3;text-align:left;background:#fff;border:3px solid var(--forest);border-radius:18px;padding:8px 12px;font-weight:900;font-size:clamp(16px,4.6vw,20px);line-height:1.25}
+.sb.L{left:4%}.sb.R{right:4%}
+.sb::after{content:'';position:absolute;top:100%;border:10px solid transparent;border-top-color:var(--forest)}
+.sb.L::after{left:14%}.sb.R::after{right:14%}
+.sb.in{animation:bub .35s}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--sun)}
+.dots i.on{background:var(--coral);border-color:var(--coral)}
+@keyframes grow{0%{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes hop{50%{transform:translate(-50%,-75%)}}
+@keyframes bub{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.hgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+.spot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:4px;background:#fff;border:3px solid #c3dcea;border-bottom-width:6px;border-radius:18px;font-weight:900;font-size:clamp(13px,3.8vw,16px);overflow:hidden}
+.spot.no{opacity:.45;border-color:#f3b4aa}
+.spot.no::after{content:'✖';position:absolute;top:2px;right:8px;color:var(--coral);font-size:18px}
+.spot.yes{background:#fff7d6;border-color:var(--sun);animation:pop .4s}
+.fl{position:absolute;font-size:min(8vw,4.5dvh);line-height:1}
+.p-in{left:50%;top:40%;transform:translate(-50%,-50%) scale(.7)}
+.p-next-to{right:6px;bottom:22px}
+.p-on{left:50%;top:0;transform:translateX(-50%)}
+.p-under{left:50%;bottom:0;transform:translateX(-50%)}
+.p-behind{right:6px;top:4px;opacity:.6}
+.p-in-front-of{left:6px;bottom:20px}
+.hd{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:104px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+<span id="title">🐬 Under the Sea!</span>
+<span class="pill" id="score">⭐ 0 points</span>
+</header>
+
+<section class="screen on" id="words-screen">
+<p class="tip">Tap a card to hear the word. Say it out loud!</p>
+<div class="words" id="words"></div>
+</section>
+
+<section class="screen" id="grammar-screen">
+<div class="qbox" id="gbox">
+<p class="tip">Choose the correct word for the blank.</p>
+<div class="top"><span id="gcount"></span><div class="prog"><div id="gbar"></div></div></div>
+<div class="q" id="gq" role="button" tabindex="0" title="Tap to hear the sentence"></div>
+<div class="mid"><div class="opts three" id="gopts"></div></div>
+<div class="bot">
+<div class="fb" id="gfb" aria-live="polite"></div>
+<button class="go" id="gnext" disabled>Next →</button>
+</div>
+</div>
+<div class="res" id="gres" hidden>
+<div class="trophy">🌟</div>
+<h2>Grammar star!</h2>
+<p id="grtext"></p>
+<p id="grstars"></p>
+<button class="go" id="gagain">↻ Try again</button>
+</div>
+</section>
+
+<section class="screen" id="talk-screen">
+<p class="tip">Tap the picture to hear the story!</p>
+<div class="scene" id="scene">
+<div id="props"></div>
+<div class="kid" id="k1">🧒</div>
+<div class="kid" id="k2">👧</div>
+<button class="sb" id="cbub" hidden></button>
+</div>
+<div class="dots" id="dots"></div>
+<button class="go" id="cnext">▶ Start the story</button>
+</section>
+
+<section class="screen" id="hunt-screen">
+<p class="tip" id="htip"></p>
+<div class="hgrid" id="hgrid"></div>
+<div class="hd">
+<div class="bub L" id="hq" hidden><span class="av">🧒</span><span id="hqt"></span></div>
+<div class="bub R" id="ha" hidden><span class="av">👧</span><span id="hat"></span></div>
+</div>
+<button class="go" id="hbtn">🔄 Hide it again</button>
+</section>
+
+<section class="screen" id="quiz-screen">
+<div class="qbox" id="qbox">
+<div class="top"><span id="count"></span><div class="prog"><div id="bar"></div></div></div>
+<div class="q" id="question" role="button" tabindex="0" title="Tap to hear the question"></div>
+<div class="mid">
+<div class="pic" id="picture"></div>
+<div class="opts" id="options"></div>
+</div>
+<div class="bot">
+<div class="fb" id="feedback" aria-live="polite"></div>
+<button class="go" id="next" disabled>Next →</button>
+</div>
+</div>
+<div class="res" id="result" hidden>
+<div class="trophy">🏆</div>
+<h2>Adventure complete!</h2>
+<p id="rtext"></p>
+<p id="rstars"></p>
+<button class="go" id="again">↻ Play again</button>
+</div>
+</section>
+
+<nav class="tabs">
+<button class="on" data-t="words-screen"><i>📖</i>Words</button>
+<button data-t="grammar-screen"><i>✏️</i>Grammar</button>
+<button data-t="talk-screen"><i>🗣️</i>Talk</button>
+<button data-t="hunt-screen"><i>🐚</i>Find it</button>
+<button data-t="quiz-screen"><i>🎮</i>Quiz</button>
+</nav>
+
+</div>
+
+<script>
+
+// ===== TOPIC CONTENT =====
+// For a new topic, change only this block (down to END TOPIC CONTENT).
+// Rules: 10 vocabulary words, 12 grammar sentences, up to 10 quiz questions.
+
+const TOPIC={title:"Under the Sea!",icon:'🐬'};
+
+// CUSTOM ICONS (SVG, only where no good emoji exists)
+
+const seahorseSVG = `
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M70 14 Q92 18 90 38 Q88 50 76 56 Q92 72 80 92 Q70 106 52 100 Q42 96 48 88 Q58 94 64 86 Q70 76 56 66 Q46 58 54 48 Q62 40 60 32 Q50 30 40 34 L28 30 L42 24 Q54 12 70 14Z"
+fill="#f29b32" stroke="#8a4f0f" stroke-width="4" stroke-linejoin="round"/>
+<path d="M88 40 Q104 42 100 58 Q94 54 86 52Z" fill="#ffd166" stroke="#8a4f0f" stroke-width="3" stroke-linejoin="round"/>
+<path d="M66 40 Q74 46 72 56 M64 66 Q72 72 70 82" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round"/>
+<circle cx="64" cy="26" r="3.5" fill="#20312d"/>
+</svg>`;
+
+// VOCABULARY
+
+const vocab=[
+['🐬','dolphin'],
+['🐋','whale'],
+['🐙','octopus'],
+['🪼','jellyfish'],
+['🐢','sea turtle'],
+['🦀','crab'],
+['🦈','shark'],
+[seahorseSVG,'seahorse'],
+['🦐','shrimp'],
+['🦪','oyster']
+];
+
+// GRAMMAR: [sentence, correct word, choices]
+
+const grammar=[
+['The dolphin ___ in the sea.','is',['am','is','are']],
+['I ___ not a shark.','am',['am','is','are']],
+['The crabs ___ on the sand.','are',['am','is','are']],
+['The whale ___ very big.','is',['am','is','are']],
+['We ___ near the jellyfish.','are',['am','is','are']],
+['I see ___ octopus.','an',['a','an','the']],
+['I see ___ shark.','a',['a','an','the']],
+['There ___ two seahorses here.','are',['is','are','has']],
+['The octopus ___ eight arms.','has',['have','has','having']],
+['___ you like shrimp?','Do',['Do','Does','Are']],
+['A dolphin ___ jump very high.','can',['can','cans','is']],
+['The sea turtle ___ in the water last night.','was',['is','was','were']]
+];
+
+// CONVERSATION
+
+// Each line: [speaker, words, pictures that pop onto the scene: [picture, left %, top %, size]]
+
+const talk=[
+['🧒',"Let's go snorkeling!",[['🤿',30,40,10]]],
+['👧','OK! Look, a dolphin!',[['🐬',72,42,14]]],
+['🧒','I see a sea turtle and a crab.',[['🐢',22,58,11],['🦀',58,84,8]]],
+['👧','Wow! A whale and a shark!',[['🐋',76,60,18],['🦈',24,44,12]]],
+['🧒','Look at the octopus and the jellyfish.',[['🐙',50,66,12],['🪼',50,46,9]]],
+['👧','I like the seahorse, the shrimp and the oyster!',[[seahorseSVG,34,78,11],['🦐',70,90,7],['🦪',44,90,7]]]
+];
+
+// QUIZ QUESTIONS
+
+// Quiz: [question, answer, choices, picture or null, full sentence read aloud after answering]
+
+const data=[
+['Which one has eight arms?','octopus',['octopus','crab','shrimp'],null,'An octopus has eight arms.'],
+['Which one is the biggest?','whale',['whale','dolphin','crab'],null,'A whale is the biggest animal.'],
+['Which one walks sideways?','crab',['crab','shark','seahorse'],null,'A crab walks sideways.'],
+['Which one has a shell and swims slowly?','sea turtle',['sea turtle','shark','dolphin'],null,'A sea turtle has a shell and swims slowly.'],
+['Which one has sharp teeth?','shark',['shark','seahorse','jellyfish'],null,'A shark has sharp teeth.'],
+['Which animal is smart and loves to jump?','dolphin',['dolphin','oyster','shrimp'],null,'A dolphin is smart and loves to jump.'],
+['Which one can make a pearl?','oyster',['oyster','shrimp','jellyfish'],null,'An oyster can make a pearl.'],
+['Which one has a head like a horse?','seahorse',['seahorse','crab','whale'],null,'A seahorse has a head like a horse.'],
+['Which one is soft and can sting?','jellyfish',['jellyfish','shrimp','shark'],null,'A jellyfish is soft and can sting.'],
+['Which one is small, pink and yummy?','shrimp',['shrimp','octopus','whale'],null,'A shrimp is small, pink and yummy.']
+];
+
+// FIND IT GAME: the thing to find, and the places to look: [picture, name, where it can be]
+
+const hunt={
+thing:['🐚','shell'],
+spots:[
+['🦪','oyster','in'],
+['🐬','dolphin','next to'],
+['🐙','octopus','on'],
+['🦀','crab','under'],
+['🦈','shark','behind'],
+['🐢','sea turtle','in front of']
+]
+};
+
+// ===== END TOPIC CONTENT =====
+
+// AUDIO
+
+let voiceF=null,voiceM=null;
+
+function pickVoices(){
+ const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('en'));
+ if(!vs.length)return;
+ const q=v=>(/natural|neural|enhanced|premium/i.test(v.name)?3:0)+(/google/i.test(v.name)?2:0)+(v.localService?0:1)+(v.lang==='en-US'?1:0);
+ vs.sort((a,b)=>q(b)-q(a));
+ const male=/\b(daniel|alex|fred|aaron|guy|david|mark|james|george|ryan|christopher|eric|roger|male)\b/i;
+ const female=/\b(samantha|karen|zira|aria|jenny|susan|moira|tessa|victoria|female)\b/i;
+ voiceM=vs.find(v=>male.test(v.name))||null;
+ voiceF=vs.find(v=>female.test(v.name))||vs[0];
+ if(voiceM===voiceF)voiceM=null;
+}
+
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=pickVoices;
+
+function speak(t,who,cb){
+ if(!('speechSynthesis' in window)){
+  alert('Audio is not available in this browser.');
+  return;
+ }
+ stopTalk();
+ if(!voiceF)pickVoices();
+ const u=new SpeechSynthesisUtterance(t);
+ const boy=who==='boy';
+ const v=boy&&voiceM?voiceM:voiceF;
+ u.lang='en-US';
+ if(v){
+  u.voice=v;
+  u.lang=v.lang;
+ }
+ u.rate=.86;
+ u.pitch=(boy&&!voiceM)?0.75:(who==='girl'?1.15:1);
+ const my=run;
+ u.onend=()=>{if(cb&&my===run)cb()};
+ speechSynthesis.speak(u);
+}
+
+// ACHIEVEMENT SOUND
+
+let audioCtx;
+
+function playCorrectSound(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  audioCtx=audioCtx||new AC();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+
+  const t0=audioCtx.currentTime+0.02;
+  const notes=[[523.25,0],[659.25,.09],[783.99,.18],[1046.5,.27]];
+
+  notes.forEach(([f,d],i)=>{
+   const o=audioCtx.createOscillator();
+   const g=audioCtx.createGain();
+   const s=t0+d;
+   const dur=i===notes.length-1?.5:.12;
+
+   o.type='square';
+   o.frequency.value=f;
+
+   g.gain.setValueAtTime(0.0001,s);
+   g.gain.exponentialRampToValueAtTime(0.1,s+0.01);
+   g.gain.exponentialRampToValueAtTime(0.0001,s+dur);
+
+   o.connect(g);
+   g.connect(audioCtx.destination);
+   o.start(s);
+   o.stop(s+dur+0.05);
+  });
+
+  const sp=audioCtx.createOscillator();
+  const sg=audioCtx.createGain();
+  const ss=t0+.27;
+
+  sp.type='triangle';
+  sp.frequency.value=2093;
+
+  sg.gain.setValueAtTime(0.0001,ss);
+  sg.gain.exponentialRampToValueAtTime(0.05,ss+0.02);
+  sg.gain.exponentialRampToValueAtTime(0.0001,ss+.5);
+
+  sp.connect(sg);
+  sg.connect(audioCtx.destination);
+  sp.start(ss);
+  sp.stop(ss+.55);
+ }catch(e){}
+}
+
+const $=id=>document.getElementById(id);
+let run=0;
+
+$('title').textContent=TOPIC.icon+' '+TOPIC.title;
+document.title=TOPIC.title+' | ESL Adventure';
+
+function stopTalk(){
+ run++;
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ document.querySelectorAll('.bub.on').forEach(x=>x.classList.remove('on'));
+}
+
+// TABS
+
+document.querySelectorAll('.tabs button').forEach(b=>{
+ b.onclick=()=>{
+  stopTalk();
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+ };
+});
+
+// WORDS
+
+vocab.forEach(([e,w])=>{
+ const b=document.createElement('button');
+ b.className='card';
+ b.innerHTML=`<span class="ic">${e}</span><span>${w}</span>`;
+ b.onclick=()=>speak(w);
+ $('words').appendChild(b);
+});
+
+// TALK: INTERACTIVE COMIC
+
+let ci=-1;
+
+talk.forEach(()=>$('dots').appendChild(document.createElement('i')));
+
+function comicLabel(){
+ $('cnext').textContent=ci<0?'▶ Start the story':ci>=talk.length-1?'↻ Read again':'Next ▶';
+ document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k<=ci));
+}
+
+function comicShow(i){
+ ci=i;
+ const [who,t]=talk[i];
+
+ $('props').innerHTML='';
+ talk.slice(0,i+1).forEach((l,k)=>(l[2]||[]).forEach(([e,x,y,s])=>{
+  const d=document.createElement('div');
+  d.className='prop'+(k===i?' new':'');
+  d.style.cssText=`left:${x}%;top:${y}%;--s:${s}`;
+  if(e.trim().startsWith('<svg'))d.innerHTML=e;
+  else d.textContent=e;
+  $('props').appendChild(d);
+ }));
+
+ const b=$('cbub');
+ b.hidden=false;
+ b.className='sb '+(who==='🧒'?'L':'R');
+ b.textContent=t+' 🔊';
+ void b.offsetWidth;
+ b.classList.add('in');
+
+ $('k1').classList.remove('say');
+ $('k2').classList.remove('say');
+ const k=$(who==='🧒'?'k1':'k2');
+ void k.offsetWidth;
+ k.classList.add('say');
+
+ comicLabel();
+ speak(t,who==='🧒'?'boy':'girl');
+}
+
+function comicReset(){
+ stopTalk();
+ ci=-1;
+ $('props').innerHTML='';
+ $('cbub').hidden=true;
+ $('k1').classList.remove('say');
+ $('k2').classList.remove('say');
+ comicLabel();
+}
+
+$('cnext').onclick=()=>ci>=talk.length-1?comicReset():comicShow(ci+1);
+$('scene').onclick=()=>$('cnext').click();
+$('cbub').onclick=e=>{
+ e.stopPropagation();
+ speak(talk[ci][1],talk[ci][0]==='🧒'?'boy':'girl');
+};
+
+comicLabel();
+
+// QUIZ
+
+let index=0,score=0,done=false;
+
+function shuffle(a){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function render(){
+ done=false;
+ const q=data[index];
+
+ $('count').textContent=`${index+1} / ${data.length}`;
+ $('bar').style.width=(index/data.length*100)+'%';
+ $('question').textContent=q[0]+' 🔊';
+
+ const p=$('picture');
+ p.innerHTML='';
+ p.hidden=!q[3];
+ if(q[3]){
+  if(q[3].trim().startsWith('<svg'))p.innerHTML=q[3];
+  else p.textContent=q[3];
+ }
+
+ $('feedback').textContent='';
+ $('feedback').className='fb';
+ $('next').disabled=true;
+ $('next').textContent=index===data.length-1?'See my score 🏆':'Next →';
+
+ const o=$('options');
+ o.innerHTML='';
+ o.className='opts '+(q[2].every(t=>vocab.some(v=>v[1]===t))?'icons':'text');
+
+ shuffle(q[2]).forEach(t=>{
+  const b=document.createElement('button');
+  const v=vocab.find(x=>x[1]===t);
+  b.className='opt';
+  if(v)b.innerHTML=`<span class="ic">${v[0]}</span><span>${t}</span>`;
+  else b.textContent=t;
+  b.dataset.answer=t;
+  b.onclick=()=>choose(b,t,q);
+  o.appendChild(b);
+ });
+}
+
+function choose(b,t,q){
+ if(done)return;
+ done=true;
+
+ const ok=t===q[1],f=$('feedback');
+
+ if(ok){
+  score++;
+  $('score').textContent='⭐ '+score+' points';
+  f.innerHTML='⭐ Correct!<small>'+(q[4]||q[1])+'</small>';
+  f.className='fb good';
+  playCorrectSound();
+  setTimeout(()=>speak('Correct!',null,()=>speak(q[4]||q[1])),700);
+ }else{
+  f.innerHTML='Good try!<small>'+(q[4]||q[1])+'</small>';
+  f.className='fb try';
+  speak('Good try.',null,()=>speak(q[4]||q[1]));
+ }
+
+ document.querySelectorAll('#options .opt').forEach(x=>{
+  x.disabled=true;
+  if(x.dataset.answer===q[1])x.classList.add('correct');
+ });
+ b.classList.add(ok?'correct':'wrong');
+ $('next').disabled=false;
+}
+
+$('question').onclick=()=>speak(data[index][0]);
+$('question').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){
+  e.preventDefault();
+  speak(data[index][0]);
+ }
+};
+
+$('feedback').onclick=()=>{
+ if(done)speak(data[index][4]||data[index][1]);
+};
+
+$('next').onclick=()=>{
+ if(index<data.length-1){
+  index++;
+  render();
+ }else{
+  const r=score/data.length;
+  $('qbox').hidden=true;
+  $('result').hidden=false;
+  $('rtext').innerHTML=`You earned <strong>${score} out of ${data.length}</strong> points.<br>${r>=.8?'Amazing work, ocean expert!':'Nice effort! Practice the words and try again.'}`;
+  $('rstars').textContent='⭐'.repeat(Math.max(1,Math.round(r*5)));
+  if(r>=.8)playCorrectSound();
+ }
+};
+
+$('again').onclick=()=>{
+ index=0;
+ score=0;
+ $('score').textContent='⭐ 0 points';
+ $('result').hidden=true;
+ $('qbox').hidden=false;
+ render();
+};
+
+// FIND IT GAME
+
+let hideAt=0,tries=0,found=false,busyRun=-1;
+
+function hhide(){
+ stopTalk();
+ hideAt=Math.floor(Math.random()*hunt.spots.length);
+ tries=0;
+ found=false;
+ busyRun=-1;
+ $('hq').hidden=true;
+ $('ha').hidden=true;
+ $('htip').textContent=`Find the ${hunt.thing[1]}! ${hunt.thing[0]} Tap a picture to look.`;
+ const g=$('hgrid');
+ g.innerHTML='';
+ hunt.spots.forEach(([e,n],i)=>{
+  const b=document.createElement('button');
+  b.className='spot';
+  b.innerHTML=`<span class="ic">${e}</span><span>${n}</span>`;
+  b.onclick=()=>hlook(b,i);
+  g.appendChild(b);
+ });
+}
+
+function hlook(b,i){
+ if(found||b.classList.contains('no')||busyRun===run)return;
+ const [,n,p]=hunt.spots[i];
+ const hit=i===hideAt;
+ const q=`Is it ${p} the ${n}?`;
+ const a=hit?`Yes, it is. The ${hunt.thing[1]} is ${p} the ${n}.`:"No, it isn't.";
+ const talking='speechSynthesis' in window;
+
+ tries++;
+ $('hqt').textContent=q;
+ $('hq').hidden=false;
+ $('ha').hidden=true;
+
+ const reveal=()=>{
+  const my=run;
+  $('hat').textContent=a;
+  $('ha').hidden=false;
+  if(hit){
+   found=true;
+   b.classList.add('yes');
+   const f=document.createElement('span');
+   f.className='fl p-'+p.replace(/ /g,'-');
+   f.textContent=hunt.thing[0];
+   b.appendChild(f);
+   $('htip').textContent=`⭐ You found it in ${tries} ${tries===1?'try':'tries'}!`;
+   playCorrectSound();
+  }else b.classList.add('no');
+  if(!talking)return;
+  const ans=()=>{
+   speak(a,'girl',()=>{busyRun=-1});
+   busyRun=run;
+  };
+  if(hit)setTimeout(()=>{if(my===run)ans()},600);
+  else ans();
+ };
+
+ if(talking){
+  speak(q,'boy',reveal);
+  busyRun=run;
+ }else reveal();
+}
+
+$('hbtn').onclick=hhide;
+hhide();
+
+// GRAMMAR
+
+let gi=0,gscore=0,gdone=false;
+
+function gtext(g,w){return g[0].replace('___',w)}
+
+function gshow(g,html){
+ $('gq').innerHTML=g[0].replace('___',html)+' 🔊';
+}
+
+function grender(){
+ gdone=false;
+ const g=grammar[gi];
+
+ $('gcount').textContent=`${gi+1} / ${grammar.length}`;
+ $('gbar').style.width=(gi/grammar.length*100)+'%';
+ gshow(g,'<span class="bl">&nbsp;</span>');
+
+ $('gfb').textContent='';
+ $('gfb').className='fb';
+ $('gnext').disabled=true;
+ $('gnext').textContent=gi===grammar.length-1?'See my score 🌟':'Next →';
+
+ const o=$('gopts');
+ o.innerHTML='';
+ g[2].forEach(t=>{
+  const b=document.createElement('button');
+  b.className='opt';
+  b.textContent=t;
+  b.dataset.answer=t;
+  b.onclick=()=>gchoose(b,t,g);
+  o.appendChild(b);
+ });
+}
+
+function gchoose(b,t,g){
+ if(gdone)return;
+ gdone=true;
+
+ const ok=t===g[1],f=$('gfb');
+ gshow(g,`<span class="bl ok">${g[1]}</span>`);
+
+ if(ok){
+  gscore++;
+  f.textContent='⭐ Correct!';
+  f.className='fb good';
+  playCorrectSound();
+  setTimeout(()=>speak('Correct!',null,()=>speak(gtext(g,g[1]))),700);
+ }else{
+  f.textContent='Good try! The answer is: '+g[1];
+  f.className='fb try';
+  speak('Good try.',null,()=>speak(gtext(g,g[1])));
+ }
+
+ document.querySelectorAll('#gopts .opt').forEach(x=>{
+  x.disabled=true;
+  if(x.dataset.answer===g[1])x.classList.add('correct');
+ });
+ b.classList.add(ok?'correct':'wrong');
+ $('gnext').disabled=false;
+}
+
+$('gq').onclick=()=>{
+ const g=grammar[gi];
+ speak(gtext(g,gdone?g[1]:'blank'));
+};
+
+$('gq').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){
+  e.preventDefault();
+  $('gq').onclick();
+ }
+};
+
+$('gnext').onclick=()=>{
+ if(gi<grammar.length-1){
+  gi++;
+  grender();
+ }else{
+  const r=gscore/grammar.length;
+  $('gbox').hidden=true;
+  $('gres').hidden=false;
+  $('grtext').innerHTML=`You got <strong>${gscore} out of ${grammar.length}</strong> correct.<br>${r>=.8?'Super grammar skills!':'Good try! Practice and play again.'}`;
+  $('grstars').textContent='⭐'.repeat(Math.max(1,Math.round(r*5)));
+  if(r>=.8)playCorrectSound();
+ }
+};
+
+$('gagain').onclick=()=>{
+ gi=0;
+ gscore=0;
+ $('gres').hidden=true;
+ $('gbox').hidden=false;
+ grender();
+};
+
+grender();
+render();
+
+</script>
+</body>
+</html>
